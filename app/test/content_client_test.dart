@@ -117,12 +117,16 @@ void main() {
     });
   });
 
-  test('the bundled version: no prompt and no further downloads', () async {
-    final cdn = CdnFixture(version: 1);
+  test('nothing new for Readle: no prompt, no downloads; the feed is read once per content change', () async {
+    final cdn = CdnFixture(version: 1, fresh: false);
     final c = client(cdn);
     await c.check();
     expect(c.kind, UpdateKind.none);
-    expect(cdn.requests, ['manifest.json']);
+    expect(cdn.requests, ['manifest.json', startsWith('feed/stories.')]);
+    clock = clock.add(const Duration(days: 1));
+    cdn.etag = '"v2"'; // a fresh 200, same content_hash
+    await c.check();
+    expect(cdn.requests.where((r) => r.startsWith('feed/')), hasLength(1), reason: 'same hash: the feed is not read again');
   });
 
   test('a newer version with a story the app lacks: prompt, then install it on tap', () async {
@@ -149,41 +153,44 @@ void main() {
   });
 
   test('at most one manifest request a day, then If-None-Match (304)', () async {
-    final cdn = CdnFixture(version: 1);
+    final cdn = CdnFixture(version: 1, fresh: false);
     final c = client(cdn);
     await c.check();
+    final first = [...cdn.requests];
     clock = clock.add(const Duration(hours: 23));
     await c.check();
-    expect(cdn.requests, ['manifest.json'], reason: 'second open the same day: no request');
+    expect(cdn.requests, first, reason: 'second open the same day: no request');
     clock = clock.add(const Duration(hours: 2));
     await c.check();
-    expect(cdn.requests, ['manifest.json', 'manifest.json']);
+    expect(cdn.requests, [...first, 'manifest.json'], reason: '304 and an unchanged hash: the manifest only');
     expect(c.kind, UpdateKind.none, reason: '304: the cached manifest is evaluated again');
   });
 
   group('edges: clock, server errors, bad manifests, double taps', () {
     test('the 24-hour boundary: 23:59 later no request, 24:01 later one', () async {
-      final cdn = CdnFixture(version: 1);
+      final cdn = CdnFixture(version: 1, fresh: false);
       final c = client(cdn);
+      Iterable<String> manifests() => cdn.requests.where((r) => r == 'manifest.json');
       await c.check();
       clock = clock.add(const Duration(hours: 23, minutes: 59));
       await c.check();
-      expect(cdn.requests, hasLength(1));
+      expect(manifests(), hasLength(1));
       clock = clock.add(const Duration(minutes: 2));
       await c.check();
-      expect(cdn.requests, hasLength(2));
+      expect(manifests(), hasLength(2));
     });
 
     test('a clock moved backwards does not stop the daily check', () async {
-      final cdn = CdnFixture(version: 1);
+      final cdn = CdnFixture(version: 1, fresh: false);
       final c = client(cdn);
+      Iterable<String> manifests() => cdn.requests.where((r) => r == 'manifest.json');
       await c.check(); // the clock was a year ahead when the app last checked
       clock = clock.subtract(const Duration(days: 365));
       await c.check();
-      expect(cdn.requests, hasLength(2), reason: 'a last check in the future is not "less than 24 h ago"');
+      expect(manifests(), hasLength(2), reason: 'a last check in the future is not "less than 24 h ago"');
       clock = clock.add(const Duration(hours: 1));
       await c.check();
-      expect(cdn.requests, hasLength(2), reason: 'and then the 24 h rule applies again');
+      expect(manifests(), hasLength(2), reason: 'and then the 24 h rule applies again');
     });
 
     test('server 500: silent, keeps the installed content, retried on the next open', () async {
@@ -280,7 +287,7 @@ void main() {
     });
 
     test('the network question is asked only when there is something to download', () async {
-      final cdn = CdnFixture(version: 1); // nothing newer than the bundle
+      final cdn = CdnFixture(version: 1, fresh: false); // nothing new for Readle
       var asked = 0;
       final c = ContentClient(
         fetcher: cdn.fetcher,
@@ -431,6 +438,24 @@ void main() {
       final cdn = CdnFixture();
       await installed(cdn);
       expect(cdn.requests.where((r) => r.startsWith('words/')), isEmpty);
+    });
+
+    // The live CDN added C1 on 19 Nov without raising content_version (still 1, as bundled): a
+    // changed content_hash makes the client look at the feed too, and the feed decides.
+    test('same content_version but a new content_hash: the new stories are still offered, once', () async {
+      final cdn = CdnFixture(version: 1, c1: true);
+      final c = client(cdn);
+      await c.check();
+      expect(c.kind, UpdateKind.available);
+      expect(c.newStories, 2);
+      expect(await c.update(), isTrue);
+
+      clock = clock.add(const Duration(days: 1));
+      cdn.etag = '"v2"'; // a fresh 200 with the same hash: nothing new, no prompt
+      final feeds = cdn.requests.where((r) => r.startsWith('feed/')).length;
+      await c.check();
+      expect(c.kind, UpdateKind.none);
+      expect(cdn.requests.where((r) => r.startsWith('feed/')).length, feeds, reason: 'an unchanged hash costs no feed request');
     });
 
     test('a corrupt C1 words file keeps the previous content and the offer', () async {

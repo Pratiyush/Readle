@@ -71,6 +71,9 @@ class ContentClient extends ChangeNotifier {
   static const _kEtag = 'readle.cdn.etag';
   static const _kManifest = 'readle.cdn.manifest';
   static const _kPending = 'readle.cdn.pending';
+
+  /// The last content_hash with nothing left to offer: an unchanged hash costs no feed request.
+  static const _kHash = 'readle.cdn.contentHash';
   static const checkInterval = Duration(hours: 24);
 
   UpdateKind kind = UpdateKind.none;
@@ -113,12 +116,22 @@ class ContentClient extends ChangeNotifier {
   Future<void> _evaluate(Manifest m) async {
     final installed = (await store.current())?.version ?? bundledContentVersion;
     if (m.minClient > clientVersion) return _set(UpdateKind.appTooOld, 0);
-    if (m.contentVersion <= installed || m.feedStories == null) return _set(UpdateKind.none, 0);
+    // content-client.md §2 compares content_version; a changed content_hash counts too, since the
+    // CDN once added a level (C1) without raising the version. The feed decides either way.
+    final newer = m.contentVersion > installed;
+    final changed = m.contentHash != null && m.contentHash != prefs.getString(_kHash);
+    if ((!newer && !changed) || m.feedStories == null) return _set(UpdateKind.none, 0);
     final feed = await _feed(m);
     final have = await _installedSlugs();
     final fresh = feed.where((s) => !bundledIds.contains(s.slug) && !have.contains(s.slug)).length;
     // A newer version that only changes words or media Readle doesn't use is not worth a prompt.
+    if (fresh == 0) await _settled(m);
     _set(fresh > 0 ? UpdateKind.available : UpdateKind.none, fresh);
+  }
+
+  /// Nothing left to offer for this manifest (all installed, or nothing new for Readle).
+  Future<void> _settled(Manifest m) async {
+    if (m.contentHash != null) await prefs.setString(_kHash, m.contentHash!);
   }
 
   /// Installs on its own when there is something new, the learner allowed it, and the network is
@@ -240,6 +253,7 @@ class ContentClient extends ChangeNotifier {
         debugPrint('content reload after install failed: $e'); // installed; read on the next start
       }
       installs++;
+      await _settled(m);
       _set(UpdateKind.none, 0);
       return true;
     } catch (e) {

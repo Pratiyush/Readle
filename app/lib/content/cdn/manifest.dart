@@ -70,7 +70,14 @@ class LevelFiles {
 }
 
 class Manifest {
-  const Manifest({required this.contentVersion, required this.minClient, this.feedStories, this.lookup, this.levels = const {}});
+  const Manifest({
+    required this.contentVersion,
+    required this.minClient,
+    this.contentHash,
+    this.feedStories,
+    this.lookup,
+    this.levels = const {},
+  });
 
   factory Manifest.fromJson(Map<String, dynamic> j) {
     if (j['schema'] != 'german-content/manifest@1') throw FormatException('manifest schema ${j['schema']}');
@@ -85,6 +92,7 @@ class Manifest {
     }
     return Manifest(
       contentVersion: (j['content_version'] as num).toInt(),
+      contentHash: j['content_hash'] as String?,
       minClient: (j['min_client'] as num?)?.toInt() ?? 1,
       feedStories: FileRef.fromJson((j['feed'] as Map<String, dynamic>?)?['stories']),
       lookup: FileRef.fromJson(j['lookup']),
@@ -93,6 +101,10 @@ class Manifest {
   }
 
   final int contentVersion;
+
+  /// Changes with any content change, even one deployed without a higher [contentVersion] (C1 went
+  /// live on 19 Nov at content_version 1).
+  final String? contentHash;
   final int minClient;
   final FileRef? feedStories;
   final FileRef? lookup;

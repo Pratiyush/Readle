@@ -6,10 +6,21 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:readle/content/cdn/content_client.dart';
+import 'package:readle/content/cdn/content_store.dart';
 import 'package:readle/content/cdn/fetcher.dart';
 import 'package:readle/content/cdn/manifest.dart';
+import 'package:readle/content/content_repository.dart';
+import 'package:readle/content/layered_repository.dart';
 import 'package:readle/content/linker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _DiskBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(await File(key).readAsBytes());
+}
 
 void main() {
   test('live manifest, feed and A1 stories verify, and Readle links their words', () async {
@@ -63,4 +74,56 @@ void main() {
     }
     expect(clips.length, greaterThan(6000));
   });
+
+  test('live C1: the client installs the 20 C1 stories with their words; they link, gloss and read aloud by device voice', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    HttpOverrides.global = null; // the test binding answers every request with 400: use the network
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final root = Directory.systemTemp.createTempSync('readle-live-c1');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final bundle = _DiskBundle();
+    final bundled = AssetContentRepository(bundle: bundle, decodeInIsolate: false);
+    final client = ContentClient(
+      fetcher: HttpFetcher(),
+      store: ContentStore(root),
+      prefs: prefs,
+      bundledIds: {for (final s in await bundled.library()) s.id},
+    );
+    await client.check();
+    expect(client.kind, UpdateKind.available);
+    expect(await client.update(), isTrue);
+    final repo = LayeredContentRepository(bundled: bundled, store: ContentStore(root), bundle: bundle);
+    await repo.reload();
+
+    final c1 = (await repo.library()).where((s) => s.level == 'C1').toList();
+    expect(c1, hasLength(20));
+    final dict = await repo.dictionary();
+    final c1Words = dict.values.where((e) => e.cefr == 'C1').toList();
+    expect(c1Words.length, greaterThan(2000));
+    expect(dict.values.where((e) => e.adultsOnly), hasLength(60));
+    var words = 0, linked = 0, c1Linked = 0;
+    for (final meta in c1) {
+      final story = await repo.story(meta.id);
+      for (final s in story.sentences) {
+        for (final t in s.tokens.where((t) => t.isWord)) {
+          words++;
+          if (t.key != null) {
+            linked++;
+            expect(dict[t.key], isNotNull, reason: '${t.text} → ${t.key}');
+            if (dict[t.key]!.cefr == 'C1') c1Linked++;
+          }
+        }
+      }
+    }
+    expect(linked / words, greaterThan(0.9), reason: '$linked of $words C1-story words linked');
+    expect(c1Linked, greaterThan(200), reason: 'C1 words come from the downloaded words file');
+    expect(c1Words.where((e) => repo.wordAudio(e) != null), isEmpty, reason: 'no C1 clips yet: device voice');
+    expect(c1.where((s) => s.image != null).length, greaterThanOrEqualTo(15), reason: 'story pictures; any without one is text-only');
+    // ignore: avoid_print
+    print(
+      'live C1: ${c1.length} stories, ${c1Words.length} C1 words, $linked/$words linked ($c1Linked C1), '
+      '${c1.where((s) => s.image != null).length} with a picture',
+    );
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }

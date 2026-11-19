@@ -14,7 +14,8 @@ const c1Slug = 'der-abdruck';
 class CdnFixture {
   /// [c1] adds a C1 level like the live CDN's: a story without a picture, a words file (one word
   /// for adults only), and audio / icon packs Readle must not download.
-  CdnFixture({int version = 2, int minClient = 1, List<int>? image, String slug = newSlug, bool c1 = false}) {
+  /// [fresh] false: the feed lists only stories the app bundles (nothing new for Readle).
+  CdnFixture({int version = 2, int minClient = 1, List<int>? image, String slug = newSlug, bool c1 = false, bool fresh = true}) {
     final img = image ?? File('assets/content/images/brot.webp').readAsBytesSync();
     final story = {
       'id': 'de.story.$slug',
@@ -56,13 +57,14 @@ class CdnFixture {
       'schema': 'german-content/feed-stories@1',
       'stories': [
         {'id': 'de.story.brot', 'cefr': 'A1', 'level_file': pack.url},
-        {'id': 'de.story.$slug', 'cefr': 'A1', 'level_file': pack.url},
+        if (fresh) {'id': 'de.story.$slug', 'cefr': 'A1', 'level_file': pack.url},
         if (c1Level != null) {'id': 'de.story.$c1Slug', 'cefr': 'C1', 'level_file': c1Level['stories']['url']},
       ],
     });
     manifest = {
       'schema': 'german-content/manifest@1',
       'content_version': version,
+      'content_hash': sha(utf8.encode('content $version ${c1 ? 'c1' : ''}')),
       'min_client': minClient,
       'levels': {
         'a1': {'stories': pack.json, 'index': index.json},
