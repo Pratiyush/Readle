@@ -3,6 +3,27 @@
 One entry per loop of the hub's standing order (`German/docs/better-loop.md`):
 measure → the 3 highest-value fixes → build → prove on a device → record. Newest first.
 
+## C1 (2026-11-19): the level, its stories and words from the CDN
+
+The hub's request: C1 went live on the content CDN (20 original stories, 2,305 words, pictures,
+no clips yet). Proof device: private sandbox emulator `claude-readle` (API 35), a debug build
+with `CONTENT_CDN_ENABLED`, against the live CDN, deleted after; lock 20:00–20:11.
+
+| What a learner sees | Proof |
+|---|---|
+| Onboarding offers **C1 · Advanced**; the library chips, Settings and Progress run to C1 (only where the content client runs: without it C1 would always be empty) | Device; flow 15; flow `library search` |
+| "📚 20 new stories to read" → Download → the 20 C1 stories (about 10 s on the emulator's network); "all levels" runs A1 → C1 | Device (`c1-android-library.jpg`); live test |
+| Tap a C1 word: **der Datensatz**, C1 badge, IPA, plural, meanings, example (`c1-android-word-sheet.jpg`); Pronounce uses the German device voice (no C1 clips yet) | Device (logcat `TTS fallback … (no clip)`) |
+| Words for adults (min_age 18, 60 of them, none in a C1 story) can be looked up but not saved, practised or quizzed | Flow 15, `content_test` |
+| Offline after the download: the C1 stories stay | Device: Wi-Fi and data off, app restarted |
+
+**Found by the live test:** BUG-43. The CDN added C1 at `content_version` 1, the bundled
+version, so a client that compares versions (content-client.md §2) never offered it. Readle now
+also follows `content_hash` (the feed decides); the CDN should still raise the version for the
+other apps.
+
+**Tests:** Flutter 138 headless (+2 live, tag-skipped), Vitest 52, Playwright 60; fast gate 20–23 s.
+
 ## Loop 5 (2026-11-10): sharing, haptics, release shell, frame timing measured
 
 The hub's todo order came first: store privacy answers, i18n plumbing, the release shell and the
