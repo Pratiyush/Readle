@@ -5,6 +5,9 @@
 ///
 /// Stories downloaded from the content CDN carry plain sentences only; this is what makes their
 /// words tappable.
+/// A word the linker can be taught at runtime ([Linker.withWords]).
+typedef LinkerWord = ({String id, String pos, int freqRank, String lemma, String? plural});
+
 class Linker {
   Linker._(
     this._lex,
@@ -18,6 +21,33 @@ class Linker {
     this._pluralCues,
     this._sentenceStarts,
   ) : _endings = [...adjEndings, ...nounEndings];
+
+  Linker._extended(Linker base, this._lex, this._index)
+    : _aliases = base._aliases,
+      _endings = base._endings,
+      _notCompounds = base._notCompounds,
+      _posRank = base._posRank,
+      _nameTitles = base._nameTitles,
+      _pluralCues = base._pluralCues,
+      _sentenceStarts = base._sentenceStarts;
+
+  /// This linker plus [words] it doesn't know yet (a downloaded level the app doesn't bundle, C1):
+  /// each is found by its lemma and its plural. Known ids are left as they are.
+  Linker withWords(Iterable<LinkerWord> words) {
+    final lex = {..._lex};
+    final index = {
+      for (final e in _index.entries) e.key: [...e.value],
+    };
+    for (final w in words) {
+      if (lex.containsKey(w.id)) continue;
+      lex[w.id] = (w.pos, w.freqRank, w.lemma.toLowerCase());
+      for (final form in [w.lemma, ?w.plural]) {
+        final ids = index.putIfAbsent(form.toLowerCase(), () => []);
+        if (!ids.contains(w.id)) ids.add(w.id);
+      }
+    }
+    return Linker._extended(this, lex, index);
+  }
 
   factory Linker.fromJson(Map<String, dynamic> j) {
     if (j['schema'] != 'readle/linker@2') throw FormatException('linker schema ${j['schema']}');

@@ -30,6 +30,13 @@ void main() {
     expect(storyOfTheDay(lib, 'B2', {}, '2026-11-09')!.id, 'b2');
   });
 
+  test('all levels run on to C1 once B2 is read (C1 stories come from the CDN)', () {
+    final withC1 = [...lib, story('c1', 'C1')];
+    expect(storyOfTheDay(withC1, 'all', {for (final s in lib) s.id: 'd'}, '2026-11-09')!.id, 'c1');
+    expect(storyOfTheDay(withC1, 'C1', {}, '2026-11-09')!.id, 'c1');
+    expect(storyOfTheDay(withC1, 'all', {}, '2026-11-09')!.level, 'A1', reason: 'still A1 first');
+  });
+
   test('offers a read story again once everything is read', () {
     expect(storyOfTheDay(lib, 'all', {for (final s in lib) s.id: 'd'}, '2026-11-09'), isNotNull);
   });

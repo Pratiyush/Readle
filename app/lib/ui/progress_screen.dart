@@ -234,7 +234,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               return panel([
                 Text(l.progressByLevel, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                for (final l in levels)
+                for (final l in AppScope.of(context).levelChoices)
                   Builder(
                     builder: (context) {
                       final all = lib.where((s) => s.level == l).toList();
@@ -273,11 +273,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
               l.settingsStoryLevel,
               state.settings.level,
               {
-                'all': l.settingsLevelAll,
+                'all': AppScope.of(context).levelChoices.contains('C1') ? l.settingsLevelAllC1 : l.settingsLevelAll,
                 'A1': l.settingsLevelA1,
                 'A2': l.settingsLevelA2,
                 'B1': l.settingsLevelB1,
                 'B2': l.settingsLevelB2,
+                if (AppScope.of(context).levelChoices.contains('C1')) 'C1': l.settingsLevelC1,
               },
               (v) => state.updateSettings(state.settings.copyWith(level: v)),
               const Key('story-level'),

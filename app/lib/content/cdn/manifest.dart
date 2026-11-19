@@ -18,6 +18,10 @@ const contentCdnEnabled = bool.fromEnvironment('CONTENT_CDN_ENABLED');
 /// The live CDN. Tests and local runs point the client at `content/tools/serve` instead.
 const cdnBase = String.fromEnvironment('CONTENT_CDN', defaultValue: 'https://german-content.pratiyush1.workers.dev/');
 
+/// Levels whose words the app bundles (`assets/content/dict.json` + `assets/linker`). Stories of
+/// any other level (C1) come with that level's words file, so their words can be tapped.
+const bundledWordLevels = {'A1', 'A2', 'B1', 'B2'};
+
 final _segment = RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9._-]*$');
 final _sha256 = RegExp(r'^[0-9a-f]{64}$');
 final _slug = RegExp(r'^[a-z0-9][a-z0-9-]*$');
@@ -57,9 +61,12 @@ class FileRef {
 }
 
 class LevelFiles {
-  const LevelFiles({this.stories, this.index});
+  const LevelFiles({this.stories, this.index, this.words});
   final FileRef? stories;
   final FileRef? index;
+
+  /// `words/<level>.<hash>.json` (german-content/words@1).
+  final FileRef? words;
 }
 
 class Manifest {
@@ -70,7 +77,11 @@ class Manifest {
     final levels = <String, LevelFiles>{};
     for (final e in ((j['levels'] as Map<String, dynamic>?) ?? const {}).entries) {
       final l = e.value as Map<String, dynamic>;
-      levels[e.key.toUpperCase()] = LevelFiles(stories: FileRef.fromJson(l['stories']), index: FileRef.fromJson(l['index']));
+      levels[e.key.toUpperCase()] = LevelFiles(
+        stories: FileRef.fromJson(l['stories']),
+        index: FileRef.fromJson(l['index']),
+        words: FileRef.fromJson(l['words']),
+      );
     }
     return Manifest(
       contentVersion: (j['content_version'] as num).toInt(),

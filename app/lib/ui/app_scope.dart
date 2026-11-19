@@ -52,6 +52,10 @@ class AppScope extends InheritedNotifier<Listenable> {
     await speech.speak(entry?.headword ?? text, rate: state.settings.speechRate);
   }
 
+  /// The levels a learner can pick: C1 only where the content client runs, since C1 stories only
+  /// come from the CDN (without it, C1 would always be empty).
+  List<String> get levelChoices => updates == null ? bundledLevels : levels;
+
   /// Subscribes the caller to state changes.
   static AppScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 

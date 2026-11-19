@@ -116,6 +116,7 @@ Future<void> tapWord(WidgetTester tester, String word) async {
 
 Future<void> libraryFilters(WidgetTester tester) async {
   await pumpApp(tester);
+  expect(find.byKey(const Key('chip-level-C1'), skipOffstage: false), findsNothing, reason: 'no C1 without the content client');
   expect(find.byKey(const Key('daily')), findsOneWidget);
   // Typed directly: on Android, closing the keyboard between two entries drops the second one.
   await tester.enterText(find.byKey(const Key('search')), 'bread');
@@ -309,6 +310,7 @@ Future<(AppState, ContentClient, LayeredContentRepository)> pumpWithCdn(
   bool checkFirst = true,
   bool onWifi = false,
   int minClient = 1,
+  bool c1 = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -321,7 +323,7 @@ Future<(AppState, ContentClient, LayeredContentRepository)> pumpWithCdn(
   await tester.runAsync(() async {
     root = await Directory.systemTemp.createTemp('readle-flow');
     final image = (await rootBundle.load('assets/content/images/brot.webp')).buffer.asUint8List();
-    final cdn = CdnFixture(image: image, minClient: minClient);
+    final cdn = CdnFixture(image: image, minClient: minClient, c1: c1);
     final store = ContentStore(root);
     final bundled = AssetContentRepository();
     content = LayeredContentRepository(bundled: bundled, store: store, cdn: Uri.parse('https://cdn.test/'));
@@ -556,7 +558,56 @@ final flows = <String, Future<void> Function(WidgetTester)>{
   'daily reminder: off by default, on asks first, a new time, off': dailyReminder,
   'new stories on Wi-Fi, on their own once allowed': contentOnWifi,
   'a CDN that needs a newer app: say so, link to the store': contentAppTooOld,
+  'C1 from the CDN: the level, its stories, its words; adults-only words not saved': c1Stories,
 };
+
+Future<void> c1Stories(WidgetTester tester) async {
+  final (state, updates, content) = await pumpWithCdn(tester, c1: true);
+  expect(find.text('📚 2 new stories to read'), findsOneWidget);
+  await tester.runAsync(() async {
+    await tester.tap(find.byKey(const Key('content-update-button')));
+    for (var i = 0; i < 200 && (updates.busy || updates.installs == 0); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(updates.installs, 1);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await content.story(c1Slug);
+  });
+  await tester.pumpAndSettle();
+
+  // The level chips now run to C1; choosing it shows the C1 story (text-only: no picture).
+  final chip = find.byKey(const Key('chip-level-C1'));
+  // The chip row scrolls sideways and builds chips as they come into view.
+  final row = find.ancestor(of: find.byKey(const Key('chip-level-A1')), matching: find.byType(Scrollable)).first;
+  await tester.scrollUntilVisible(chip, 120, scrollable: row);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
+  expect(state.settings.level, 'C1');
+  expect(find.byKey(const Key('level-C1'), skipOffstage: false), findsOneWidget, reason: 'Progress lists C1 too');
+  final card = find.byKey(const Key('story-$c1Slug'));
+  await waitFor(tester, card);
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+  await waitFor(tester, find.byKey(const Key('reader-list')));
+
+  // A C1 word: glossed from the downloaded C1 words, and it can be saved.
+  await tapWord(tester, 'Abdruck');
+  expect(find.text('der Abdruck'), findsOneWidget);
+  expect(find.textContaining('imprint'), findsWidgets); // the meaning and the example
+  expect(find.byKey(const Key('save-word')), findsOneWidget);
+  await tester.tapAt(const Offset(20, 60));
+  await tester.pumpAndSettle();
+
+  // An adults-only word can be looked up in the story, but never enters the word list.
+  await tapWord(tester, 'Schnaps');
+  expect(find.text('der Schnaps'), findsOneWidget);
+  expect(find.byKey(const Key('save-word')), findsNothing);
+  await tester.tapAt(const Offset(20, 60));
+  await tester.pumpAndSettle();
+}
 
 /// Width and height from a PNG's IHDR chunk.
 (int, int) _pngSize(List<int> png) {

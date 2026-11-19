@@ -1,6 +1,11 @@
 // The compiled content the app reads: the same JSON the web app ships (tools/build_content.py).
 
-const levels = ['A1', 'A2', 'B1', 'B2'];
+/// Every level Readle knows, in order. A1–B2 are bundled; C1 stories and words come from the
+/// content CDN only, so screens offer C1 where the content client runs ([AppScope.levelChoices]).
+const levels = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
+/// The levels the app bundles stories and words for.
+const bundledLevels = ['A1', 'A2', 'B1', 'B2'];
 
 class StoryMeta {
   const StoryMeta({
@@ -111,6 +116,7 @@ class DictEntry {
     this.exampleDe,
     this.exampleEn,
     this.audio,
+    this.minAge,
   });
 
   final String headword;
@@ -125,6 +131,11 @@ class DictEntry {
 
   /// Recorded pronunciation, relative to the content root (`audio/de.geben.v.mp3`).
   final String? audio;
+
+  /// 18 for words meant for adults (the shared content's `min_age`): they can be looked up in a
+  /// story, but Readle has no age check, so they never enter the word list, practice or a quiz.
+  final int? minAge;
+  bool get adultsOnly => (minAge ?? 0) >= 18;
 
   /// "das Brot" for nouns, the bare headword otherwise.
   String get display => gender == null ? headword : '$gender $headword';
@@ -141,6 +152,7 @@ class DictEntry {
     exampleDe: j['xd'] as String?,
     exampleEn: j['xe'] as String?,
     audio: j['au'] as String?,
+    minAge: (j['ma'] as num?)?.toInt(),
   );
 }
 

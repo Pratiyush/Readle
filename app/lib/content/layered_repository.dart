@@ -31,8 +31,14 @@ class LayeredContentRepository implements ContentRepository {
   List<StoryMeta> _installed = const [];
   Map<String, String> _clips = const {};
   InstalledSet? _set;
+  Linker? _bundledLinker;
   Linker? _linker;
   Dictionary? _dictionary;
+
+  /// Words of downloaded levels the app doesn't bundle (C1), as dictionary entries and as words the
+  /// linker learns.
+  Map<String, DictEntry> _levelWords = const {};
+  List<LinkerWord> _levelForms = const [];
   final _stories = <String, Story>{};
   Future<void>? _loading;
   bool _loaded = false;
@@ -52,6 +58,7 @@ class LayeredContentRepository implements ContentRepository {
           StoryMeta.fromJson({...s, 'image': s['image'] == null ? null : set.file(s['image'] as String).path}),
       ];
       _clips = await set.file('clips.json').exists() ? (await set.readJson('clips.json')).cast<String, String>() : const {};
+      await _readLevelWords(set, (lib['words'] as List?)?.cast<String>() ?? const []);
       _set = set;
       await Future.wait([_linkerReady(), dictionary(), bundled.library()]);
     } catch (e) {
@@ -64,14 +71,55 @@ class LayeredContentRepository implements ContentRepository {
     _set = null;
     _installed = const [];
     _clips = const {};
+    _levelWords = const {};
+    _levelForms = const [];
+    _linker = null;
+  }
+
+  /// german-content/words@1 files → dictionary entries (no clip yet: the device voice reads them)
+  /// and linker words. `min_age` is kept, so adults-only words stay out of lists and quizzes.
+  Future<void> _readLevelWords(InstalledSet set, List<String> files) async {
+    final entries = <String, DictEntry>{};
+    final forms = <LinkerWord>[];
+    for (final f in files) {
+      for (final w in ((await _decode(await set.file(f).readAsString()))['words'] as List).cast<Map<String, dynamic>>()) {
+        final id = w['id'] as String;
+        final lemma = w['lemma'] as String;
+        final example = ((w['examples'] as List?) ?? const []).cast<Map<String, dynamic>>().firstOrNull;
+        entries[id] = DictEntry.fromJson({
+          'h': w['headword'] ?? lemma,
+          'p': w['pos'],
+          'en': (w['translations'] as Map<String, dynamic>)['en'],
+          'g': w['article'],
+          'pl': w['plural'],
+          'ipa': w['ipa'],
+          'cefr': w['cefr'],
+          'xd': example?['de'],
+          'xe': example?['en'],
+          'ma': w['min_age'],
+        });
+        forms.add((
+          id: id,
+          pos: w['pos'] as String,
+          freqRank: (w['freq_rank'] as num?)?.toInt() ?? 99999,
+          lemma: lemma,
+          plural: w['plural'] as String?,
+        ));
+      }
+    }
+    _levelWords = entries;
+    _levelForms = forms;
+    _linker = null; // rebuilt with these words
   }
 
   // A future made in this zone once loaded: a widget test's fake clock never flushes one completed
   // in the real zone (where file IO ran).
   Future<void> _ready() => _loaded ? Future.value() : (_loading ??= reload());
 
-  Future<Linker> _linkerReady() async =>
-      _linker ??= Linker.fromJson(await _decode(await _bundle.loadString('assets/linker/linker.json', cache: false)));
+  Future<Linker> _linkerReady() async {
+    final base = _bundledLinker ??= Linker.fromJson(await _decode(await _bundle.loadString('assets/linker/linker.json', cache: false)));
+    return _linker ??= _levelForms.isEmpty ? base : base.withWords(_levelForms);
+  }
 
   static Future<Map<String, dynamic>> _decode(String text) async =>
       (kIsWeb || text.length < 50000 ? jsonDecode(text) : await compute(jsonDecode, text)) as Map<String, dynamic>;
@@ -120,6 +168,7 @@ class LayeredContentRepository implements ContentRepository {
           ...e.value as Map<String, dynamic>,
           if (_clips[e.key] != null) 'au': _cdn.resolve(_clips[e.key]!).toString(),
         }),
+      ..._levelWords,
       ...base,
     };
   }

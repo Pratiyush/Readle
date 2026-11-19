@@ -175,21 +175,24 @@ class _WordSheetState extends State<_WordSheet> {
             Text(sentence.en, style: TextStyle(color: palette.muted)),
           ]),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: saved
-                ? OutlinedButton(
-                    key: const Key('save-word'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
-                    onPressed: () => state.toggleWord(key: saveKey, word: e?.headword ?? word, storyId: storyId, context: sentence.de),
-                    child: Text(l.wordSheetSaved),
-                  )
-                : FilledButton(
-                    key: const Key('save-word'),
-                    onPressed: () => state.toggleWord(key: saveKey, word: e?.headword ?? word, storyId: storyId, context: sentence.de),
-                    child: Text(l.wordSheetSave),
-                  ),
-          ),
+          // Adults-only words (min_age 18) can be looked up, but Readle has no age check, so they never
+          // enter the word list or practice.
+          if (e?.adultsOnly != true)
+            SizedBox(
+              width: double.infinity,
+              child: saved
+                  ? OutlinedButton(
+                      key: const Key('save-word'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
+                      onPressed: () => state.toggleWord(key: saveKey, word: e?.headword ?? word, storyId: storyId, context: sentence.de),
+                      child: Text(l.wordSheetSaved),
+                    )
+                  : FilledButton(
+                      key: const Key('save-word'),
+                      onPressed: () => state.toggleWord(key: saveKey, word: e?.headword ?? word, storyId: storyId, context: sentence.de),
+                      child: Text(l.wordSheetSave),
+                    ),
+            ),
         ],
       ),
     );

@@ -25,7 +25,7 @@ String collectionName(AppLocalizations l, String id) => switch (id) {
   _ => id,
 };
 
-/// Same pick all day, preferring unread stories. "All levels" goes in sequence, A1 → B2: the pick
+/// Same pick all day, preferring unread stories. "All levels" goes in sequence, A1 → C1: the pick
 /// comes from the lowest level that still has unread stories, so a beginner isn't handed B2 on day one.
 StoryMeta? storyOfTheDay(List<StoryMeta> stories, String level, Map<String, String> read, String today) {
   final pool = stories.where((s) => level == 'all' || s.level == level).toList();
@@ -155,7 +155,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     _Chips(
                       children: [
                         _chip(l.libraryAllLevels, level == 'all', () => state.updateSettings(state.settings.copyWith(level: 'all'))),
-                        for (final l in levels) _chip(l, level == l, () => state.updateSettings(state.settings.copyWith(level: l))),
+                        for (final l in scope.levelChoices)
+                          _chip(l, level == l, () => state.updateSettings(state.settings.copyWith(level: l)), key: Key('chip-level-$l')),
                       ],
                     ),
                     _Chips(
@@ -211,7 +212,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  Widget _chip(String label, bool on, VoidCallback onTap) => Padding(
+  Widget _chip(String label, bool on, VoidCallback onTap, {Key? key}) => Padding(
+    key: key,
     padding: const EdgeInsets.only(right: 8),
     child: FilterChip(label: Text(label), selected: on, showCheckmark: false, onSelected: (_) => onTap()),
   );

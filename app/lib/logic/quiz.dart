@@ -45,12 +45,12 @@ List<Question> buildQuiz(Story story, Dictionary dict, {String? seed}) {
       final key = t.key;
       if (!t.isWord || key == null || t.compound || seen.containsKey(key)) continue;
       final e = dict[key];
-      if (e != null && _contentPos.contains(e.pos) && e.headword.length > 3) seen[key] = s.de;
+      if (e != null && _contentPos.contains(e.pos) && e.headword.length > 3 && !e.adultsOnly) seen[key] = s.de;
     }
   }
   final keys = seen.keys.toList();
   final ranked = _shuffled(keys, rand)..sort((a, b) => _cefr.indexOf(dict[b]!.cefr ?? '').compareTo(_cefr.indexOf(dict[a]!.cefr ?? '')));
-  final pool = dict.values.where((e) => _contentPos.contains(e.pos)).toList();
+  final pool = dict.values.where((e) => _contentPos.contains(e.pos) && !e.adultsOnly).toList();
 
   for (final key in ranked.take(3)) {
     final e = dict[key]!;

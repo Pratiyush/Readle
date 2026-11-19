@@ -697,6 +697,30 @@ abstract class AppLocalizations {
   /// **'I read most everyday German'**
   String get onboardingB2Blurb;
 
+  /// Onboarding: name of the C1 level card (shown where C1 stories can be downloaded).
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get onboardingC1Name;
+
+  /// Onboarding: line on the C1 level card.
+  ///
+  /// In en, this message translates to:
+  /// **'I read demanding texts and want more'**
+  String get onboardingC1Blurb;
+
+  /// Settings: level dropdown option (shown where C1 stories can be downloaded).
+  ///
+  /// In en, this message translates to:
+  /// **'C1 · advanced'**
+  String get settingsLevelC1;
+
+  /// Settings: level dropdown option, every level in order, where C1 can be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels, A1 → C1'**
+  String get settingsLevelAllC1;
+
   /// Onboarding: note under the level cards.
   ///
   /// In en, this message translates to:

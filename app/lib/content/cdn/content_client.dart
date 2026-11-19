@@ -184,6 +184,7 @@ class ContentClient extends ChangeNotifier {
 
       final wanted = (await _feed(m)).where((s) => !bundledIds.contains(s.slug)).toList();
       final metas = <Map<String, dynamic>>[];
+      final words = <String>[];
       for (final levelFile in {for (final s in wanted) s.levelFile}) {
         final ref = m.storiesFile(levelFile);
         if (ref == null) throw FormatException('no hash for $levelFile');
@@ -194,6 +195,13 @@ class ContentClient extends ChangeNotifier {
             if (ids.contains(s['id'])) s,
         ];
         final level = (pack['level'] as String? ?? stories.first['cefr'] as String).toUpperCase();
+        // A level the app doesn't bundle words for (C1): its words file, so the stories can be tapped.
+        final wordsRef = m.levels[level]?.words;
+        if (!bundledWordLevels.contains(level) && wordsRef != null) {
+          final file = 'packs/${wordsRef.sha256}.json';
+          await get(wordsRef.url, wordsRef.sha256, file);
+          words.add(file);
+        }
         final index = m.levels[level]?.index;
         final images = index == null
             ? const <String, dynamic>{}
@@ -223,7 +231,7 @@ class ContentClient extends ChangeNotifier {
         files.remove(m.lookup!.sha256);
         await File('${staged.path}/clips.json').writeAsString(jsonEncode(clips), flush: true);
       }
-      await File('${staged.path}/library.json').writeAsString(jsonEncode({'stories': metas}), flush: true);
+      await File('${staged.path}/library.json').writeAsString(jsonEncode({'stories': metas, 'words': words}), flush: true);
       await File('${staged.path}/files.json').writeAsString(jsonEncode(files), flush: true);
       await store.commit(staged, m.contentVersion);
       try {

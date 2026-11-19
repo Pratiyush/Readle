@@ -17,9 +17,10 @@ void main() {
     stories = await Future.wait(library.map((m) => repo.story(m.id)));
   });
 
-  test('has stories at every level', () {
+  test('has stories at every bundled level (C1 comes from the CDN)', () {
     expect(library.length, greaterThan(50));
-    for (final l in levels) {
+    expect(library.where((s) => s.level == 'C1'), isEmpty);
+    for (final l in bundledLevels) {
       expect(library.any((s) => s.level == l), isTrue, reason: l);
     }
   });
@@ -72,6 +73,29 @@ void main() {
       thumbs += (await rootBundle.load('assets/content/${s.thumb}')).lengthInBytes;
     }
     expect(thumbs, lessThan(heroes / 4), reason: 'thumbs $thumbs bytes vs heroes $heroes');
+  });
+
+  test('adults-only words (min_age 18) are never asked, nor offered as a wrong answer', () {
+    final story = stories.first;
+    final asked = buildQuiz(story, dict, seed: 'x').where((q) => q.kind == QuestionKind.word).toList();
+    expect(asked, isNotEmpty);
+    final adult = {
+      for (final e in dict.entries)
+        e.key: e.value.display == asked.first.prompt
+            ? DictEntry(
+                headword: e.value.headword,
+                pos: e.value.pos,
+                en: e.value.en,
+                gender: e.value.gender,
+                cefr: e.value.cefr,
+                minAge: 18,
+              )
+            : e.value,
+    };
+    final again = buildQuiz(story, adult, seed: 'x');
+    expect(again.map((q) => q.prompt), isNot(contains(asked.first.prompt)));
+    final gloss = dict.values.firstWhere((e) => e.display == asked.first.prompt).gloss;
+    expect(again.expand((q) => q.options), isNot(contains(gloss)));
   });
 
   test('a seed reproduces the same quiz', () {

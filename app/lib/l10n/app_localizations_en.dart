@@ -365,6 +365,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingB2Blurb => 'I read most everyday German';
 
   @override
+  String get onboardingC1Name => 'Advanced';
+
+  @override
+  String get onboardingC1Blurb => 'I read demanding texts and want more';
+
+  @override
+  String get settingsLevelC1 => 'C1 · advanced';
+
+  @override
+  String get settingsLevelAllC1 => 'All levels, A1 → C1';
+
+  @override
   String get onboardingChangeLater => 'You can change this any time in Settings.';
 
   @override

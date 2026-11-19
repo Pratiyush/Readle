@@ -375,4 +375,73 @@ void main() {
     expect(repo.wordAudio(dict['de.abbuchung.n']), startsWith('https://cdn.test/files/'));
     expect(repo.wordAudio(dict['de.geben.v']), 'assets/content/audio/de.geben.v.mp3');
   });
+
+  group('C1 (live on the CDN since 19 Nov)', () {
+    Future<LayeredContentRepository> installed(CdnFixture cdn) async {
+      final c = client(cdn);
+      await c.check();
+      expect(c.kind, UpdateKind.available);
+      expect(await c.update(), isTrue);
+      final bundle = DiskBundle();
+      final repo = LayeredContentRepository(
+        bundled: AssetContentRepository(bundle: bundle, decodeInIsolate: false),
+        store: ContentStore(root),
+        bundle: bundle,
+        cdn: Uri.parse('https://cdn.test/'),
+      );
+      await repo.reload();
+      return repo;
+    }
+
+    test('C1 stories install with their words: tappable, glossed, text-only without a picture, device voice', () async {
+      final cdn = CdnFixture(c1: true);
+      final repo = await installed(cdn);
+      final c1 = (await repo.library()).where((s) => s.level == 'C1').toList();
+      expect(c1.map((s) => s.id), [c1Slug]);
+      expect(c1.single.image, isNull, reason: 'no picture on the CDN: the card is text-only');
+
+      final story = await repo.story(c1Slug);
+      final linked = {
+        for (final s in story.sentences)
+          for (final t in s.tokens)
+            if (t.key != null) t.text: t.key,
+      };
+      expect(linked, containsPair('Abdruck', 'de.abdruck.n'));
+      expect(linked, containsPair('Abdrücke', 'de.abdruck.n'), reason: 'the plural links too');
+      expect(linked, containsPair('Polizei', 'de.polizei.n'), reason: 'A1–B2 words still come from the bundled lexicon');
+
+      final dict = await repo.dictionary();
+      final abdruck = dict['de.abdruck.n']!;
+      expect((abdruck.display, abdruck.gloss, abdruck.plural, abdruck.cefr), ('der Abdruck', 'imprint', 'Abdrücke', 'C1'));
+      expect(repo.wordAudio(abdruck), isNull, reason: 'no C1 clips yet: the device voice reads it');
+      expect(dict['de.schnaps.n']!.minAge, 18);
+      expect(dict['de.abdruck.n']!.minAge, isNull);
+
+      expect(cdn.requests.where((r) => r.startsWith('words/')), [
+        'words/c1.${cdn.manifest['levels']['c1']['words']['sha256'].substring(0, 12)}.json',
+      ]);
+      expect(
+        cdn.requests.where((r) => r.startsWith('packs/')),
+        isEmpty,
+        reason: 'no word pictures or (empty) audio packs: Readle shows neither',
+      );
+    });
+
+    test('A1–B2 words are never downloaded: the app bundles them', () async {
+      final cdn = CdnFixture();
+      await installed(cdn);
+      expect(cdn.requests.where((r) => r.startsWith('words/')), isEmpty);
+    });
+
+    test('a corrupt C1 words file keeps the previous content and the offer', () async {
+      final cdn = CdnFixture(c1: true);
+      final url = (cdn.manifest['levels']['c1']['words']['url']) as String;
+      cdn.files[url] = utf8.encode('{"tampered": true}');
+      final c = client(cdn);
+      await c.check();
+      expect(await c.update(), isFalse);
+      expect(c.kind, UpdateKind.available);
+      expect(await ContentStore(root).current(), isNull);
+    });
+  });
 }

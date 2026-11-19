@@ -9,9 +9,12 @@ import 'package:readle/content/cdn/fetcher.dart';
 
 const newSlug = 'neuer-baecker';
 const newTitle = 'Der neue Bäcker';
+const c1Slug = 'der-abdruck';
 
 class CdnFixture {
-  CdnFixture({int version = 2, int minClient = 1, List<int>? image, String slug = newSlug}) {
+  /// [c1] adds a C1 level like the live CDN's: a story without a picture, a words file (one word
+  /// for adults only), and audio / icon packs Readle must not download.
+  CdnFixture({int version = 2, int minClient = 1, List<int>? image, String slug = newSlug, bool c1 = false}) {
     final img = image ?? File('assets/content/images/brot.webp').readAsBytesSync();
     final story = {
       'id': 'de.story.$slug',
@@ -48,11 +51,13 @@ class CdnFixture {
         'de.abbuchung.n': {'url': clip, 'sha256': sha(files[clip]!)},
       },
     });
+    final c1Level = c1 ? _c1Level() : null;
     final feed = _hashed('feed/stories', {
       'schema': 'german-content/feed-stories@1',
       'stories': [
         {'id': 'de.story.brot', 'cefr': 'A1', 'level_file': pack.url},
         {'id': 'de.story.$slug', 'cefr': 'A1', 'level_file': pack.url},
+        if (c1Level != null) {'id': 'de.story.$c1Slug', 'cefr': 'C1', 'level_file': c1Level['stories']['url']},
       ],
     });
     manifest = {
@@ -61,11 +66,73 @@ class CdnFixture {
       'min_client': minClient,
       'levels': {
         'a1': {'stories': pack.json, 'index': index.json},
+        'c1': ?c1Level,
       },
       'feed': {'stories': feed.json},
       'lookup': lookup.json,
     };
     files['manifest.json'] = utf8.encode(jsonEncode(manifest));
+  }
+
+  Map<String, dynamic> _c1Level() {
+    final story = {
+      'id': 'de.story.$c1Slug',
+      'slug': c1Slug,
+      'title': 'Spuren am Glas',
+      'cefr': 'C1',
+      'published_at': '2099-02-01',
+      'collection': 'fiction',
+      'sentences': [
+        {'de': 'Die Polizei fand einen Abdruck am Glas.', 'en': 'The police found a print on the glass.'},
+        {'de': 'Zwei Abdrücke führen zur Tür.', 'en': 'Two prints lead to the door.'},
+        {'de': 'Auf dem Tisch steht ein Schnaps.', 'en': 'There is a schnapps on the table.'},
+      ],
+      'audio': null,
+    };
+    Map<String, dynamic> word(String id, String lemma, String article, String plural, String en, {int? minAge}) => {
+      'id': id,
+      'lemma': lemma,
+      'article': article,
+      'plural': plural,
+      'pos': 'noun',
+      'cefr': 'C1',
+      'freq_rank': 9000,
+      'ipa': null,
+      'translations': {
+        'en': [en],
+      },
+      'examples': [
+        {'de': 'Die Polizei fand einen $lemma.', 'en': 'The police found a $en.'},
+      ],
+      'audio': null,
+      'icon': null,
+      'min_age': ?minAge,
+    };
+    final words = _hashed('words/c1', {
+      'schema': 'german-content/words@1',
+      'level': 'C1',
+      'words': [
+        word('de.abdruck.n', 'Abdruck', 'der', 'Abdrücke', 'imprint'),
+        word('de.schnaps.n', 'Schnaps', 'der', 'Schnäpse', 'schnapps', minAge: 18),
+      ],
+    });
+    final stories = _hashed('stories/c1', {
+      'schema': 'german-content/stories@1',
+      'level': 'C1',
+      'stories': [story],
+    });
+    final index = _hashed('index/c1', {'schema': 'german-content/file-index@1', 'level': 'C1', 'story_images': {}});
+    final audio = _hashed('packs/c1-audio-1', {'empty': true});
+    final icons = _hashed('packs/c1-icons-1', {'icons': true});
+    return {
+      'words': words.json,
+      'stories': stories.json,
+      'index': index.json,
+      'audio': [
+        {...audio.json, 'count': 0},
+      ],
+      'icons': [icons.json],
+    };
   }
 
   late final Map<String, dynamic> manifest;

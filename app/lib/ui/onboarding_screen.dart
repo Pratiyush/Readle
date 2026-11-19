@@ -21,6 +21,7 @@ class OnboardingScreen extends StatelessWidget {
       ('A2', l.onboardingA2Name, l.onboardingA2Blurb),
       ('B1', l.onboardingB1Name, l.onboardingB1Blurb),
       ('B2', l.onboardingB2Name, l.onboardingB2Blurb),
+      if (AppScope.read(context).levelChoices.contains('C1')) ('C1', l.onboardingC1Name, l.onboardingC1Blurb),
     ];
     return Scaffold(
       key: const Key('onboarding'),
