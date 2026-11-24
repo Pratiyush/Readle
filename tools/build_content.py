@@ -35,6 +35,9 @@ import sys
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# The hub's shared content repo (read only): the reviewed story text (content/stories/<level>/, the
+# AI review of 24 Nov fixed 92 sentences) and Otto clips for words Lernle's deck lacks.
+SHARED = ROOT.parent / "content"
 OUT = ROOT / "public" / "content"
 LINKER_OUT = ROOT / "app" / "assets" / "linker"
 
@@ -354,10 +357,23 @@ def copy_word_audio(clip_dir: pathlib.Path, dictionary: dict[str, dict]) -> int:
     taken: set[str] = set()
     n = 0
     by_spelling = clips_by_spelling(clip_dir)
+    # Second source: the shared repo's clips (same Otto voice, docs/voices.md), same matching rules.
+    shared_dir = SHARED / "media" / "audio"
+    shared_spelling = clips_by_spelling(shared_dir) if shared_dir.is_dir() else {}
+    # Nouns are recorded with their article ("die Band"): a shared clip must say the entry's article.
+    shared_article = {
+        row["id"]: row.get("article") for f in sorted((SHARED / "words").glob("*.jsonl")) for row in map(json.loads, f.open(encoding="utf-8"))
+    }
     for lid, entry in dictionary.items():
         src = clip_dir / f"{lid}.mp3"
         if not src.is_file():
             src = clip_for(entry, by_spelling, clip_dir)
+        if (src is None or not src.is_file()) and shared_spelling:
+            src = shared_dir / f"{lid}.mp3"
+            if not src.is_file():
+                src = clip_for(entry, shared_spelling, shared_dir)
+            if src is not None and entry.get("p") == "noun" and shared_article.get(src.name[:-4]) != entry.get("g"):
+                src = None  # der Band (volume) must not say "die Band"
         if src is None or not src.is_file():
             continue
         name = re.sub(r"[^A-Za-z0-9._-]", "_", lid.translate(ASCII))
@@ -387,9 +403,16 @@ def main() -> None:
 
     used: set[str] = set()
     library, words, linked = [], 0, 0
+    reviewed = 0
     for path in sorted((content / "stories" / "de").glob("*.json")):
         story = json.loads(path.read_text(encoding="utf-8"))
         slug = story["id"].removeprefix("de.story.")
+        # The reviewed text wins: title and sentences from the shared repo when it has the story.
+        shared = SHARED / "stories" / story["cefr"].lower() / f"{slug}.json"
+        if shared.is_file():
+            text = json.loads(shared.read_text(encoding="utf-8"))
+            story = {**story, "title": text["title"], "sentences": text["sentences"]}
+            reviewed += 1
         sentences = []
         for s in story["sentences"]:
             toks = tokenise(nfc(s["de"]), resolver, used)
@@ -440,7 +463,7 @@ def main() -> None:
     (LINKER_OUT / "linker.json").write_text(json.dumps(link, **compact), encoding="utf-8")
     lexicon = {lid: dict_entry(lex[lid]) for lid in link["lex"] if lid not in dictionary}
     (LINKER_OUT / "lexicon.json").write_text(json.dumps(lexicon, **compact), encoding="utf-8")
-    print(f"stories     {len(library)}")
+    print(f"stories     {len(library)} ({reviewed} with the reviewed text from {SHARED.name}/stories)")
     print(f"word audio  {clips} clips for {len(dictionary)} entries")
     print(f"lexicon     {len(lex)} entries, {len(dictionary)} linked from stories")
     print(f"linker      {len(link['index'])} forms, {len(link['aliases'])} aliases, {len(lexicon)} more entries")

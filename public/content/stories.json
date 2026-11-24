@@ -20,8 +20,8 @@
   "publishedAt": "2026-09-01",
   "image": "images/was-ein-studium-wirklich-kostet.webp",
   "thumb": "thumbs/was-ein-studium-wirklich-kostet.webp",
-  "teaser": "An den meisten deutschen Universitäten werden von den Studenten keine Gebühren verlangt.",
-  "teaserEn": "At most German universities no fees are charged to students.",
+  "teaser": "An den meisten deutschen Universitäten werden von den Studenten keine Studiengebühren verlangt.",
+  "teaserEn": "At most German universities students are not charged tuition fees.",
   "words": 167,
   "minutes": 3
  },
@@ -48,7 +48,7 @@
   "thumb": "thumbs/warum-hier-gelueftet-wird.webp",
   "teaser": "In deutschen Wohnungen werden die Fenster nicht nur geöffnet, sondern weit aufgerissen.",
   "teaserEn": "In German flats the windows are not merely opened but flung wide.",
-  "words": 149,
+  "words": 148,
   "minutes": 2
  },
  {
@@ -61,7 +61,7 @@
   "thumb": "thumbs/warum-handwerker-monate-brauchen.webp",
   "teaser": "Wer in Deutschland ein Bad neu machen lassen will, wartet oft ein halbes Jahr auf den Termin.",
   "teaserEn": "Anyone in Germany who wants a bathroom redone often waits half a year for the appointment.",
-  "words": 151,
+  "words": 152,
   "minutes": 3
  },
  {
@@ -152,7 +152,7 @@
   "thumb": "thumbs/halb-acht-ist-sieben-uhr-dreissig.webp",
   "teaser": "Die deutsche Uhrzeit macht vielen Lernenden am Anfang Probleme.",
   "teaserEn": "German clock time causes many learners problems at first.",
-  "words": 104,
+  "words": 106,
   "minutes": 2
  },
  {
@@ -178,7 +178,7 @@
   "thumb": "thumbs/grosse-buchstaben-fuer-nomen.webp",
   "teaser": "Im Deutschen schreibt man jedes Nomen groß.",
   "teaserEn": "In German every noun is written with a capital letter.",
-  "words": 58,
+  "words": 62,
   "minutes": 1
  },
  {
@@ -191,7 +191,7 @@
   "thumb": "thumbs/gemuetlichkeit-laesst-sich-nicht-uebersetzen.webp",
   "teaser": "Manche Wörter lassen sich nicht übersetzen, ohne dass unterwegs etwas verloren geht.",
   "teaserEn": "Some words cannot be translated without something being lost along the way.",
-  "words": 144,
+  "words": 146,
   "minutes": 2
  },
  {
@@ -230,7 +230,7 @@
   "thumb": "thumbs/feiertage-sind-nicht-ueberall-gleich.webp",
   "teaser": "Nicht jeder Feiertag gilt in ganz Deutschland.",
   "teaserEn": "Not every public holiday applies in all of Germany.",
-  "words": 75,
+  "words": 77,
   "minutes": 1
  },
  {
@@ -256,7 +256,7 @@
   "thumb": "thumbs/du-und-sie.webp",
   "teaser": "Im Deutschen gibt es zwei Formen der Anrede.",
   "teaserEn": "German has two forms of address.",
-  "words": 71,
+  "words": 72,
   "minutes": 1
  },
  {
@@ -282,7 +282,7 @@
   "thumb": "thumbs/die-wohnung-ohne-kueche.webp",
   "teaser": "Wer in Deutschland eine Wohnung sucht, findet erstaunlich oft Räume ohne jede Küche.",
   "teaserEn": "Anyone looking for a flat in Germany surprisingly often finds places without any kitchen at all.",
-  "words": 173,
+  "words": 172,
   "minutes": 3
  },
  {
@@ -295,7 +295,7 @@
   "thumb": "thumbs/die-vier-sprachen-der-schweiz.webp",
   "teaser": "Die Schweiz hat vier Landessprachen.",
   "teaserEn": "Switzerland has four national languages.",
-  "words": 69,
+  "words": 71,
   "minutes": 1
  },
  {
@@ -321,7 +321,7 @@
   "thumb": "thumbs/die-stelle-in-hamburg.webp",
   "teaser": "Der Brief mit dem Angebot lag seit drei Tagen auf dem Küchentisch.",
   "teaserEn": "The letter with the offer had been lying on the kitchen table for three days.",
-  "words": 153,
+  "words": 154,
   "minutes": 3
  },
  {
@@ -334,7 +334,7 @@
   "thumb": "thumbs/die-sechzehn-bundeslaender.webp",
   "teaser": "Deutschland hat sechzehn Bundesländer.",
   "teaserEn": "Germany has sixteen federal states.",
-  "words": 45,
+  "words": 47,
   "minutes": 1
  },
  {
@@ -358,9 +358,9 @@
   "publishedAt": "2026-09-01",
   "image": "images/die-postleitzahl.webp",
   "thumb": "thumbs/die-postleitzahl.webp",
-  "teaser": "Jede Adresse in Deutschland hat eine Postleitzahl aus fünf Zahlen.",
+  "teaser": "Jede Adresse in Deutschland hat eine Postleitzahl aus fünf Ziffern.",
   "teaserEn": "Every address in Germany has a postcode made of five digits.",
-  "words": 100,
+  "words": 102,
   "minutes": 2
  },
  {
@@ -385,7 +385,7 @@
   "image": "images/die-kehrwoche.webp",
   "thumb": "thumbs/die-kehrwoche.webp",
   "teaser": "In vielen Häusern im Süden gibt es die Kehrwoche.",
-  "teaserEn": "In many buildings in the south there is the Kehrwoche.",
+  "teaserEn": "Many buildings in the south have the Kehrwoche.",
   "words": 100,
   "minutes": 2
  },
@@ -438,7 +438,7 @@
   "thumb": "thumbs/die-drei-artikel.webp",
   "teaser": "Jedes deutsche Nomen hat einen Artikel.",
   "teaserEn": "Every German noun has an article.",
-  "words": 54,
+  "words": 55,
   "minutes": 1
  },
  {
@@ -581,7 +581,7 @@
   "thumb": "thumbs/der-kaffeefilter-aus-dresden.webp",
   "teaser": "Melitta Bentz lebte vor über hundert Jahren in Dresden.",
   "teaserEn": "Melitta Bentz lived in Dresden over a hundred years ago.",
-  "words": 85,
+  "words": 84,
   "minutes": 1
  },
  {
@@ -607,7 +607,7 @@
   "thumb": "thumbs/der-flohmarkt-am-samstag.webp",
   "teaser": "An vielen Samstagen gibt es in der Stadt einen Flohmarkt.",
   "teaserEn": "On many Saturdays there is a flea market in town.",
-  "words": 95,
+  "words": 98,
   "minutes": 2
  },
  {
@@ -659,7 +659,7 @@
   "thumb": "thumbs/das-wasser-aus-dem-hahn.webp",
   "teaser": "In Deutschland wird das Wasser aus der Leitung strenger geprüft als jedes Wasser aus der Flasche.",
   "teaserEn": "In Germany tap water is tested more strictly than any bottled water.",
-  "words": 167,
+  "words": 171,
   "minutes": 3
  },
  {
@@ -670,9 +670,9 @@
   "publishedAt": "2026-09-01",
   "image": "images/das-verb-an-zweiter-stelle.webp",
   "thumb": "thumbs/das-verb-an-zweiter-stelle.webp",
-  "teaser": "Im deutschen Hauptsatz steht das Verb immer an zweiter Stelle.",
-  "teaserEn": "In a German main clause the verb always stands in second position.",
-  "words": 98,
+  "teaser": "In einem deutschen Aussagesatz steht das konjugierte Verb an zweiter Stelle.",
+  "teaserEn": "In a German declarative sentence, the conjugated verb is in second position.",
+  "words": 99,
   "minutes": 2
  },
  {
@@ -683,9 +683,9 @@
   "publishedAt": "2026-09-01",
   "image": "images/das-verb-am-ende-des-nebensatzes.webp",
   "thumb": "thumbs/das-verb-am-ende-des-nebensatzes.webp",
-  "teaser": "Im Hauptsatz steht das deutsche Verb an zweiter Stelle, im Nebensatz dagegen ganz am Ende.",
-  "teaserEn": "In a main clause the German verb stands in second position; in a subordinate clause, by contrast, right at the end.",
-  "words": 168,
+  "teaser": "In einem deutschen Aussagesatz steht das konjugierte Verb an zweiter Stelle, im Nebensatz dagegen ganz am Ende.",
+  "teaserEn": "In a German declarative sentence the conjugated verb stands in second position; in a subordinate clause, by contrast, right at the end.",
+  "words": 175,
   "minutes": 3
  },
  {
@@ -696,8 +696,8 @@
   "publishedAt": "2026-09-01",
   "image": "images/das-reinheitsgebot-fuer-bier.webp",
   "thumb": "thumbs/das-reinheitsgebot-fuer-bier.webp",
-  "teaser": "Im Jahr 1516 gab Bayern ein Gesetz für Bier heraus.",
-  "teaserEn": "In 1516 Bavaria issued a law about beer.",
+  "teaser": "Im Jahr 1516 bekam Bayern ein neues Gesetz für Bier.",
+  "teaserEn": "In 1516 Bavaria got a new law about beer.",
   "words": 73,
   "minutes": 1
  },
@@ -737,7 +737,7 @@
   "thumb": "thumbs/zwei-nachbarn-teilen-den-garten.webp",
   "teaser": "Anna und Tom teilen einen kleinen Garten.",
   "teaserEn": "Anna and Tom share a small garden.",
-  "words": 58,
+  "words": 56,
   "minutes": 1
  },
  {
@@ -763,7 +763,7 @@
   "thumb": "thumbs/warten-auf-den-fruehling.webp",
   "teaser": "Der Februar ist in Deutschland der Monat, in dem alle auf den Frühling warten.",
   "teaserEn": "In Germany, February is the month when everyone is waiting for spring.",
-  "words": 143,
+  "words": 144,
   "minutes": 2
  },
  {
@@ -775,7 +775,7 @@
   "image": "images/vaters-schlechtes-abendessen.webp",
   "thumb": "thumbs/vaters-schlechtes-abendessen.webp",
   "teaser": "Der Vater kocht heute Abend allein für alle.",
-  "teaserEn": "Father is cooking for everyone alone this evening.",
+  "teaserEn": "This evening Father is cooking for everyone on his own.",
   "words": 61,
   "minutes": 1
  },
@@ -867,7 +867,7 @@
   "thumb": "thumbs/recycling-von-leeren-flaschen.webp",
   "teaser": "In der Küche stehen unsere leeren Flaschen.",
   "teaserEn": "Our empty bottles stand in the kitchen.",
-  "words": 57,
+  "words": 56,
   "minutes": 1
  },
  {
@@ -880,7 +880,7 @@
   "thumb": "thumbs/offene-fenster-im-sommer.webp",
   "teaser": "In deutschen Wohnungen gibt es fast nie eine Klimaanlage.",
   "teaserEn": "German flats almost never have air conditioning.",
-  "words": 99,
+  "words": 96,
   "minutes": 2
  },
  {
@@ -930,9 +930,9 @@
   "publishedAt": "2026-08-31",
   "image": "images/lange-winterabende-in-deutschland.webp",
   "thumb": "thumbs/lange-winterabende-in-deutschland.webp",
-  "teaser": "Im Dezember wird es in Deutschland schon gegen halb vier dunkel.",
-  "teaserEn": "In December it already gets dark in Germany at around half past three.",
-  "words": 134,
+  "teaser": "Im Dezember wird es in Deutschland schon gegen vier Uhr dunkel.",
+  "teaserEn": "In December it already gets dark in Germany at around four o'clock.",
+  "words": 133,
   "minutes": 2
  },
  {
@@ -945,7 +945,7 @@
   "thumb": "thumbs/lange-winterabende-im-norden.webp",
   "teaser": "Im Norden wird es im Winter schon um vier Uhr dunkel.",
   "teaserEn": "In the north it already gets dark at four o'clock in winter.",
-  "words": 106,
+  "words": 105,
   "minutes": 2
  },
  {
@@ -971,7 +971,7 @@
   "thumb": "thumbs/frisches-brot-in-der-baeckerei.webp",
   "teaser": "Ich kaufe mein Brot immer beim Bäcker.",
   "teaserEn": "I always buy my bread at the baker's.",
-  "words": 59,
+  "words": 60,
   "minutes": 1
  },
  {
@@ -1049,7 +1049,7 @@
   "thumb": "thumbs/ein-stiller-morgen-mit-voegeln.webp",
   "teaser": "Der alte Mann steht früh auf der Terrasse.",
   "teaserEn": "The old man stands on the terrace early.",
-  "words": 58,
+  "words": 59,
   "minutes": 1
  },
  {
@@ -1114,7 +1114,7 @@
   "thumb": "thumbs/ein-ruhiger-moment-mit-suppe.webp",
   "teaser": "Mein Freund bringt mir heute eine warme Suppe.",
   "teaserEn": "My friend brings me a warm soup today.",
-  "words": 63,
+  "words": 65,
   "minutes": 1
  },
  {
@@ -1231,7 +1231,7 @@
   "thumb": "thumbs/die-sonntagsruhe-im-alltag.webp",
   "teaser": "In Deutschland ist der Sonntag gesetzlich ein ruhiger Tag.",
   "teaserEn": "In Germany, Sunday is by law a quiet day.",
-  "words": 96,
+  "words": 94,
   "minutes": 2
  },
  {
@@ -1244,7 +1244,7 @@
   "thumb": "thumbs/die-familie-in-der-neuen-wohnung.webp",
   "teaser": "Die Familie zieht heute in eine neue Wohnung.",
   "teaserEn": "Today the family is moving into a new flat.",
-  "words": 62,
+  "words": 63,
   "minutes": 1
  },
  {
@@ -1257,7 +1257,7 @@
   "thumb": "thumbs/der-kleine-laden-um-die-ecke.webp",
   "teaser": "In vielen deutschen Vierteln gibt es noch einen kleinen Laden an der Ecke.",
   "teaserEn": "In many German neighbourhoods there is still a small shop on the corner.",
-  "words": 148,
+  "words": 149,
   "minutes": 2
  },
  {
@@ -1270,7 +1270,7 @@
   "thumb": "thumbs/der-kleine-laden-an-der-ecke.webp",
   "teaser": "An der Ecke steht ein kleiner Laden.",
   "teaserEn": "There is a small shop on the corner.",
-  "words": 60,
+  "words": 61,
   "minutes": 1
  },
  {
@@ -1333,8 +1333,8 @@
   "publishedAt": "2026-08-31",
   "image": "images/berge-im-sueden.webp",
   "thumb": "thumbs/berge-im-sueden.webp",
-  "teaser": "Im Süden Deutschlands stehen die Alpen so nah, dass man sie vom Zug aus sieht.",
-  "teaserEn": "In the south of Germany the Alps stand so close that you can see them from the train.",
+  "teaser": "Im Süden Deutschlands liegen die Alpen so nah, dass man sie vom Zug aus sieht.",
+  "teaserEn": "In the south of Germany the Alps are so close that you can see them from the train.",
   "words": 155,
   "minutes": 3
  },
@@ -1387,7 +1387,7 @@
   "thumb": "thumbs/altes-haus.webp",
   "teaser": "Am Ende der Straße steht ein altes Haus mit grünen Fensterläden.",
   "teaserEn": "At the end of the street stands an old house with green shutters.",
-  "words": 100,
+  "words": 99,
   "minutes": 2
  }
 ]
