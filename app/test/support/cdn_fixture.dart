@@ -50,6 +50,8 @@ class CdnFixture {
       'schema': 'german-content/lookup@1',
       'clips': {
         'de.abbuchung.n': {'url': clip, 'sha256': sha(files[clip]!)},
+        // C1 clips arrived with CDN v4 (25 Nov); Schnaps has none in the fixture: device voice.
+        if (c1) 'de.abdruck.n': {'url': clip, 'sha256': sha(files[clip]!)},
       },
     });
     final c1Level = c1 ? _c1Level() : null;

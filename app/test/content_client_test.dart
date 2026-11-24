@@ -420,7 +420,8 @@ void main() {
       final dict = await repo.dictionary();
       final abdruck = dict['de.abdruck.n']!;
       expect((abdruck.display, abdruck.gloss, abdruck.plural, abdruck.cefr), ('der Abdruck', 'imprint', 'Abdrücke', 'C1'));
-      expect(repo.wordAudio(abdruck), isNull, reason: 'no C1 clips yet: the device voice reads it');
+      expect(repo.wordAudio(abdruck), startsWith('https://cdn.test/files/'), reason: "the CDN's Otto clip (v4)");
+      expect(repo.wordAudio(dict['de.schnaps.n']), isNull, reason: 'no clip: the device voice reads it');
       expect(dict['de.schnaps.n']!.minAge, 18);
       expect(dict['de.abdruck.n']!.minAge, isNull);
 

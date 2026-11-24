@@ -76,8 +76,11 @@ class LayeredContentRepository implements ContentRepository {
     _linker = null;
   }
 
-  /// german-content/words@1 files → dictionary entries (no clip yet: the device voice reads them)
-  /// and linker words. `min_age` is kept, so adults-only words stay out of lists and quizzes.
+  /// german-content/words@1 files → dictionary entries and linker words. A word plays the CDN's
+  /// Otto clip from the lookup (C1 clips since CDN v4), else the device voice. `min_age` is kept, so
+  /// adults-only words stay out of lists and quizzes. Only these CDN words take lookup clips by id:
+  /// a bundled entry's id can name another word on the CDN (Readle's de.band.n is das Band, the
+  /// CDN's is die Band).
   Future<void> _readLevelWords(InstalledSet set, List<String> files) async {
     final entries = <String, DictEntry>{};
     final forms = <LinkerWord>[];
@@ -97,6 +100,7 @@ class LayeredContentRepository implements ContentRepository {
           'xd': example?['de'],
           'xe': example?['en'],
           'ma': w['min_age'],
+          if (_clips[id] != null) 'au': _cdn.resolve(_clips[id]!).toString(),
         });
         forms.add((
           id: id,
