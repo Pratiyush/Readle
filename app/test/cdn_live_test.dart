@@ -75,7 +75,7 @@ void main() {
     expect(clips.length, greaterThan(6000));
   });
 
-  test('live C1: the client installs the 20 C1 stories with their words; they link, gloss and read aloud by device voice', () async {
+  test('live C1: the client installs the 20 C1 stories with their words; they link, gloss and play their clips', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     HttpOverrides.global = null; // the test binding answers every request with 400: use the network
     SharedPreferences.setMockInitialValues({});
@@ -101,7 +101,8 @@ void main() {
     final dict = await repo.dictionary();
     final c1Words = dict.values.where((e) => e.cefr == 'C1').toList();
     expect(c1Words.length, greaterThan(2000));
-    expect(dict.values.where((e) => e.adultsOnly), hasLength(60));
+    // 18+ marks were narrowed to drug and violence words (content, 24 Nov): a few, never most.
+    expect(dict.values.where((e) => e.adultsOnly).length, inInclusiveRange(1, 60));
     var words = 0, linked = 0, c1Linked = 0;
     for (final meta in c1) {
       final story = await repo.story(meta.id);
@@ -118,7 +119,9 @@ void main() {
     }
     expect(linked / words, greaterThan(0.9), reason: '$linked of $words C1-story words linked');
     expect(c1Linked, greaterThan(200), reason: 'C1 words come from the downloaded words file');
-    expect(c1Words.where((e) => repo.wordAudio(e) != null), isEmpty, reason: 'no C1 clips yet: device voice');
+    // CDN v4 (25 Nov): every C1 word has an Otto clip; any without one falls back to the device voice.
+    final voiced = c1Words.where((e) => repo.wordAudio(e)?.startsWith('https://') ?? false).length;
+    expect(voiced, greaterThan(c1Words.length * 0.95), reason: '$voiced of ${c1Words.length} C1 words play a CDN clip');
     expect(c1.where((s) => s.image != null).length, greaterThanOrEqualTo(15), reason: 'story pictures; any without one is text-only');
     // ignore: avoid_print
     print(

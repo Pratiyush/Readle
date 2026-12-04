@@ -3,16 +3,23 @@
 Learn German by reading short stories — a [Readle](https://play.google.com/store/apps/details?id=com.langster.languages)-style
 reader built on the stories and dictionary from [Lernle](https://github.com/Pratiyush/lernle).
 
-It's an installable web app (PWA): it works on phones and desktops, offline once
-loaded, with no account and no ads.
+Two front ends over one compiled content set:
+
+- **The Flutter app** (`app/`, Android + iOS): the store app. AdMob behind UMP consent and the iOS
+  ATT prompt (built behind `ADS_ENABLED`), a daily reminder, sharing, and new content (C1) from the
+  hub's content CDN behind `CONTENT_CDN_ENABLED`. "Readle" is a working title; the store name is still open.
+- **The web app** (PWA): phones and desktops, offline once loaded, no account and no ads.
 
 ## Features
 
-- **107 illustrated stories**, levels A1–B2, in three collections (fiction, culture, facts).
+- **107 illustrated stories**, levels A1–B2, in three collections (fiction, culture, facts), plus
+  **20 C1 stories** the app downloads from the content CDN (with their 2,305 words).
   Filter by level, collection or unread, or search.
 - **Story of the day** — the same pick all day, preferring stories you haven't read.
 - **Tap any word** for its meaning: article and plural for nouns, IPA, CEFR level, an example
   sentence, and a note when the word is an inflected form ("gibt is a form of geben") or a compound.
+  Each word plays its recorded clip (the hub's one ElevenLabs voice, Otto): 1,334 of 1,345 entries;
+  the device voice reads the rest.
   96% of the words in the stories link to a dictionary entry.
 - **Sentence translations** — tap ⇄ after a sentence, or **EN** to show them all.
 - **Listen** — the story is read aloud sentence by sentence with the current one highlighted,
@@ -63,5 +70,7 @@ Sources used: `content/stories/de` (stories + illustrations), `content/lemmas/de
 `content/freq/de_form_alias.tsv.gz` (derived from MIT-licensed FrequencyWords). Lernle's harvested
 material (`harvest/`, `lemmas/de_tobo.jsonl`) is deliberately **not** used.
 
-The German text is machine-assisted and marked `review: pending` in Lernle until a native speaker
-has checked it.
+The story text comes from the hub's shared content repo when it has the story
+(`../content/stories/<level>/`): the 107 stories were AI-reviewed on 24 Nov (Opus + Codex, 92
+sentences fixed). Word clips missing from Lernle's deck come from `../content/media/audio` (same
+voice; a noun's clip must say the entry's article). A native speaker has not checked a sample yet.
